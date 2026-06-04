@@ -1,0 +1,17 @@
+# Create a postgress database for the project
+
+services:
+  postgresql:
+    image: postgres:latest
+    container_name: postgresql
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: geoquest
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./postgresql_data:/var/lib/postgresql
+
+volumes:
+  postgresql_data:

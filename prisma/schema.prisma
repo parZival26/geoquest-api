@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String // Para bcryptjs
+  name      String
+  createdAt DateTime @default(now())
+
+  // Relación: Un usuario puede completar muchas misiones
+  participations UserQuest[]
+}
+
+model Quest {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  latitude    Float // Coordenada objetivo
+  longitude   Float // Coordenada objetivo
+  qrHash      String   @unique // El hash que el teléfono debe escanear y enviar
+  points      Int      @default(100)
+  createdAt   DateTime @default(now())
+
+  // Relación: Una misión puede ser completada por muchos usuarios
+  parsedBy UserQuest[]
+}
+
+// Tabla intermedia para registrar los éxitos de los usuarios
+model UserQuest {
+  id          String   @id @default(uuid())
+  userId      String
+  questString String
+  completedAt DateTime @default(now())
+
+  // Guardamos los datos con los que el usuario "comprobó" que estuvo ahí por si acaso
+  subLat     Float // La latitud que mandó el móvil
+  subLng     Float // La longitud que mandó el móvil
+  deviceTime DateTime // El timestamp del GPS convertido a DateTime
+
+  // Relaciones explícitas
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questString], references: [id], onDelete: Cascade)
+
+  // Un usuario no debería poder completar la misma misión dos veces
+  @@unique([userId, questString])
+}
