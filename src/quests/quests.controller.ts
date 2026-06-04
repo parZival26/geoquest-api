@@ -1,9 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Param } from '@nestjs/common';
 import { QuestsService } from './quests.service';
 import { CreateQuestDto } from './dto/create-quest.dto';
-import { UpdateQuestDto } from './dto/update-quest.dto';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth/jwt-auth.guard';
+import { VerifyQuestDto } from './dto/verify-quest.dto';
+import { getUser } from 'src/auth/decorators/user.decorator';
 
 @Controller('quests')
+@ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard)
 export class QuestsController {
   constructor(private readonly questsService: QuestsService) {}
 
@@ -17,18 +22,12 @@ export class QuestsController {
     return this.questsService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.questsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateQuestDto: UpdateQuestDto) {
-    return this.questsService.update(+id, updateQuestDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.questsService.remove(+id);
+  @Post(':id/verify')
+  verifyQuest(
+    @Param('id') questId: string,
+    @Body() verifyQuestDto: VerifyQuestDto,
+    @getUser('userId') userId: string,
+  ) {
+    return this.questsService.verifyQuest(questId, userId, verifyQuestDto);
   }
 }

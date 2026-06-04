@@ -50,4 +50,15 @@ export class AuthService {
 
     return result;
   }
+
+  async getProfile(userId: string) {
+    const user = await this.userService.findOne(userId);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    const { password, ...result } = user;
+
+    return result;
+  }
 }

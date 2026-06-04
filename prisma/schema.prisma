@@ -19,6 +19,7 @@ model User {
   password  String // Para bcryptjs
   name      String
   createdAt DateTime @default(now())
+  points    Int      @default(0)
 
   // Relación: Un usuario puede completar muchas misiones
   participations UserQuest[]
@@ -30,7 +31,7 @@ model Quest {
   description String
   latitude    Float // Coordenada objetivo
   longitude   Float // Coordenada objetivo
-  qrHash      String   @unique // El hash que el teléfono debe escanear y enviar
+  qrHash      String   @unique @default(uuid()) // Generamos un UUID para el QR, que es más seguro y fácil de manejar
   points      Int      @default(100)
   createdAt   DateTime @default(now())
 
